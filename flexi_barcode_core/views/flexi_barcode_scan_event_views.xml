@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_flexi_barcode_scan_event_list" model="ir.ui.view">
+        <field name="name">flexi.barcode.scan.event.list</field>
+        <field name="model">flexi.barcode.scan.event</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="scanned_at"/>
+                <field name="barcode"/>
+                <field name="result" widget="badge"/>
+                <field name="matched_by"/>
+                <field name="product_id"/>
+                <field name="device_id"/>
+                <field name="warehouse_id"/>
+                <field name="user_id"/>
+                <field name="company_id" groups="base.group_multi_company"/><field name="company_id" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_flexi_barcode_scan_event_form" model="ir.ui.view">
+        <field name="name">flexi.barcode.scan.event.form</field>
+        <field name="model">flexi.barcode.scan.event</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="barcode"/>
+                            <field name="result"/>
+                            <field name="matched_by"/>
+                            <field name="product_id"/>
+                        </group>
+                        <group>
+                            <field name="scanned_at"/>
+                            <field name="user_id"/>
+                            <field name="device_id"/>
+                            <field name="warehouse_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/><field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flexi_barcode_scan_event" model="ir.actions.act_window">
+        <field name="name">Scan History</field>
+        <field name="res_model">flexi.barcode.scan.event</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

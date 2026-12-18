@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_flexi_barcode" model="ir.ui.view">
+        <field name="name">sale.order.form.flexi.barcode</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_flexi_barcode_scan" type="object" string="Barcode"
+                    invisible="state not in ('draft', 'sent')"
+                    groups="flexi_barcode_core.group_barcode_user"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_uom_qty']" position="after">
+                <field name="flexi_barcode_qty_on_hand" string="On Hand" optional="show" readonly="1"/>
+                <field name="flexi_barcode_qty_forecast" string="Forecast" optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

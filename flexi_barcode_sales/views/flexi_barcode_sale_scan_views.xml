@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_flexi_barcode_sale_scan_form" model="ir.ui.view">
+        <field name="name">flexi.barcode.sale.scan.form</field>
+        <field name="model">flexi.barcode.sale.scan</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="o_flexi_barcode">
+                    <p class="o_flexi_hint">Scan the product. The price, tax, and discount stay on the quotation. This dialog does not accept a price.</p>
+                </div>
+                <group>
+                    <field name="order_id" invisible="1"/>
+                    <field name="code" placeholder="Barcode or internal reference"/>
+                    <field name="quantity"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Add to quotation" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

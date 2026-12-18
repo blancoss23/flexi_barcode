@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="flexi_barcode_label_template_default" model="flexi.barcode.label.template">
+        <field name="name">50 x 30 mm</field>
+        <field name="width_mm">50</field>
+        <field name="height_mm">30</field>
+        <field name="margin_mm">2</field>
+        <field name="copies">1</field>
+        <field name="batch_qty">1</field>
+        <field name="dpi">203</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_flexi_barcode_stock_session_company" model="ir.rule">
+        <field name="name">Flexi barcode session company</field>
+        <field name="model_id" ref="model_flexi_barcode_stock_session"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('flexi_barcode_core.group_barcode_user'))]"/>
+    </record>
+    <record id="rule_flexi_barcode_stock_line_company" model="ir.rule">
+        <field name="name">Flexi barcode line company</field>
+        <field name="model_id" ref="model_flexi_barcode_stock_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('flexi_barcode_core.group_barcode_user'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_flexi_barcode_stock_session_user,flexi.barcode.stock.session user,model_flexi_barcode_stock_session,flexi_barcode_core.group_barcode_user,1,1,1,0
+access_flexi_barcode_stock_session_manager,flexi.barcode.stock.session manager,model_flexi_barcode_stock_session,flexi_barcode_core.group_barcode_manager,1,1,1,1
+access_flexi_barcode_stock_line_user,flexi.barcode.stock.line user,model_flexi_barcode_stock_line,flexi_barcode_core.group_barcode_user,1,1,1,0
+access_flexi_barcode_stock_line_manager,flexi.barcode.stock.line manager,model_flexi_barcode_stock_line,flexi_barcode_core.group_barcode_manager,1,1,1,1

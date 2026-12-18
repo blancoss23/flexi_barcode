@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_flexi_barcode_root"
+        name="Flexi Barcode"
+        parent="stock.menu_stock_root"
+        action="action_flexi_barcode_dashboard"
+        sequence="50"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_products"
+        name="Products"
+        parent="menu_flexi_barcode_root"
+        action="action_flexi_barcode_products"
+        sequence="12"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_devices"
+        name="Devices"
+        parent="menu_flexi_barcode_root"
+        action="action_flexi_barcode_device"
+        sequence="10"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_scans"
+        name="Scan History"
+        parent="menu_flexi_barcode_root"
+        action="action_flexi_barcode_scan_event"
+        sequence="20"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_audit"
+        name="Audit Log"
+        parent="menu_flexi_barcode_root"
+        action="action_flexi_barcode_audit_log"
+        sequence="30"
+        groups="flexi_barcode_core.group_barcode_manager"/>
+</odoo>
