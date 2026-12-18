@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_flexi_barcode_labels" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.flexi.barcode.labels</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="flexi_barcode_core.res_config_settings_view_form_flexi_barcode"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='flexi_barcode_scanning']" position="after">
+                <block title="Labels" name="flexi_barcode_labels">
+                    <setting string="Label size" help="Defaults for a new template. Each template stores the size used when it is printed.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="flexi_barcode_label_width_mm" class="col-lg-3 o_light_label"/>
+                                <field name="flexi_barcode_label_width_mm"/>
+                            </div>
+                            <div class="row">
+                                <label for="flexi_barcode_label_height_mm" class="col-lg-3 o_light_label"/>
+                                <field name="flexi_barcode_label_height_mm"/>
+                            </div>
+                            <div class="row">
+                                <label for="flexi_barcode_label_margin_mm" class="col-lg-3 o_light_label"/>
+                                <field name="flexi_barcode_label_margin_mm"/>
+                            </div>
+                            <div class="row">
+                                <label for="flexi_barcode_label_dpi" class="col-lg-3 o_light_label"/>
+                                <field name="flexi_barcode_label_dpi"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Copies and batch" help="Batch quantity is how many labels each product gets. Copies repeats that batch.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="flexi_barcode_label_batch_qty" class="col-lg-3 o_light_label"/>
+                                <field name="flexi_barcode_label_batch_qty"/>
+                            </div>
+                            <div class="row">
+                                <label for="flexi_barcode_label_copies" class="col-lg-3 o_light_label"/>
+                                <field name="flexi_barcode_label_copies"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Price" help="Print the product sales price or a pricelist price. The amount is computed by Odoo, not typed by the person printing.">
+                        <field name="flexi_barcode_label_show_price"/>
+                        <div class="content-group" invisible="not flexi_barcode_label_show_price">
+                            <div class="mt16">
+                                <field name="flexi_barcode_label_price_source" widget="radio" class="o_light_label"/>
+                            </div>
+                            <div class="row mt8" invisible="flexi_barcode_label_price_source != 'pricelist'">
+                                <label for="flexi_barcode_label_pricelist_id" class="col-lg-3 o_light_label"/>
+                                <field name="flexi_barcode_label_pricelist_id" required="flexi_barcode_label_show_price and flexi_barcode_label_price_source == 'pricelist'"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

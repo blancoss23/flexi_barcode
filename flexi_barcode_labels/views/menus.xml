@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_flexi_barcode_label_templates"
+        name="Label Templates"
+        parent="flexi_barcode_core.menu_flexi_barcode_root"
+        action="action_flexi_barcode_label_template"
+        sequence="40"
+        groups="flexi_barcode_core.group_barcode_manager"/>
+
+    <menuitem id="menu_flexi_barcode_label_print"
+        name="Print Labels"
+        parent="flexi_barcode_core.menu_flexi_barcode_root"
+        action="action_flexi_barcode_label_print"
+        sequence="41"
+        groups="flexi_barcode_core.group_barcode_user"/>
+</odoo>

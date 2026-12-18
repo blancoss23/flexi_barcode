@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_flexi_barcode_stock_session_search" model="ir.ui.view">
+        <field name="name">flexi.barcode.stock.session.search</field>
+        <field name="model">flexi.barcode.stock.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="picking_id"/>
+                <field name="warehouse_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('counting', 'review'))]"/>
+                <filter name="receipt" string="Receipts" domain="[('operation', '=', 'receipt')]"/>
+                <filter name="internal" string="Internal Transfers" domain="[('operation', '=', 'internal')]"/>
+                <filter name="delivery" string="Deliveries" domain="[('operation', '=', 'delivery')]"/>
+                <filter name="count" string="Counts" domain="[('operation', '=', 'count')]"/>
+                <filter name="review" string="Needs Approval" domain="[('state', '=', 'review')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_flexi_barcode_stock_session_list" model="ir.ui.view">
+        <field name="name">flexi.barcode.stock.session.list</field>
+        <field name="model">flexi.barcode.stock.session</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'review'">
+                <field name="name"/>
+                <field name="operation" widget="badge"/>
+                <field name="state" widget="badge"/>
+                <field name="line_count" string="Lines"/>
+                <field name="discrepancy_count" string="Differences"/>
+                <field name="warehouse_id"/>
+                <field name="location_id" optional="show"/>
+                <field name="location_dest_id" optional="hide"/>
+                <field name="user_id"/>
+                <field name="picking_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_flexi_barcode_stock_session_form" model="ir.ui.view">
+        <field name="name">flexi.barcode.stock.session.form</field>
+        <field name="model">flexi.barcode.stock.session</field>
+        <field name="arch" type="xml">
+            <form class="o_flexi_barcode o_flexi_session">
+                <header>
+                    <button name="action_approve" type="object" string="Approve discrepancy" class="btn-secondary"
+                        invisible="state != 'review'" groups="flexi_barcode_core.group_barcode_manager"/>
+                    <button name="action_validate" type="object" string="Review and validate" class="btn-primary"
+                        invisible="state not in ('counting', 'review')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                        invisible="state not in ('counting', 'review')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="counting,review,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'review'">
+                        Counted quantity differs from the expected quantity. A barcode manager must approve it before validation.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="operation == 'count' or picking_id">
+                        This transfer is not attached to a stock picking. Validate only sessions that were opened with their expected products.
+                    </div>
+                    <div class="o_flexi_workspace">
+                        <section class="o_flexi_scanbox">
+                            <h2>Scan</h2>
+                            <p class="o_flexi_hint">A USB or Bluetooth scanner can type into the barcode field and press Enter. The camera is on the mobile app.</p>
+                            <group>
+                                <field name="operation" readonly="state != 'counting'"/>
+                                <field name="warehouse_id" readonly="state != 'counting'"/>
+                                <field name="location_id" string="Source location" invisible="operation == 'receipt'" readonly="state == 'done'"/>
+                                <field name="location_dest_id" string="Destination" invisible="operation in ('delivery', 'count')" readonly="state == 'done'"/>
+                                <field name="scan_code" placeholder="Scan or type a barcode" invisible="state not in ('counting', 'review')"/>
+                                <field name="scan_qty" invisible="state not in ('counting', 'review')"/>
+                                <field name="scan_lot" placeholder="Required for lot and serial products" invisible="state not in ('counting', 'review')"/>
+                            </group>
+                            <button name="action_scan_barcode" type="object" string="Add scan" class="btn-primary"
+                                invisible="state not in ('counting', 'review')"/>
+                            <div class="o_flexi_feedback" invisible="not scan_feedback">
+                                <field name="scan_feedback" nolabel="1"/>
+                            </div>
+                        </section>
+                        <section class="o_flexi_progress">
+                            <h2>This operation</h2>
+                            <div class="o_flexi_figures">
+                                <div>
+                                    <span>Lines</span>
+                                    <strong><field name="line_count" nolabel="1"/></strong>
+                                </div>
+                                <div>
+                                    <span>Differences</span>
+                                    <strong><field name="discrepancy_count" nolabel="1"/></strong>
+                                </div>
+                            </div>
+                            <group>
+                                <field name="name"/>
+                                <field name="picking_id" invisible="operation == 'count'"/>
+                                <field name="user_id"/>
+                                <field name="approved_by_id" invisible="not approved_by_id"/>
+                                <field name="approved_at" invisible="not approved_at"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </section>
+                    </div>
+                    <h3>Scan history</h3>
+                    <field name="line_ids" readonly="state in ('done', 'cancelled')">
+                        <list editable="bottom" decoration-danger="discrepancy">
+                            <field name="product_id"/>
+                            <field name="lot_name"/>
+                            <field name="location_id" optional="hide"/>
+                            <field name="expected_qty"/>
+                            <field name="counted_qty"/>
+                            <field name="uom_id"/>
+                            <field name="discrepancy" readonly="1"/>
+                            <button name="action_undo_scan" type="object" icon="fa-undo" title="Undo scan"
+                                invisible="parent.state not in ('counting', 'review')"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="move_ids" widget="many2many_tags" readonly="1"/>
+                        <field name="note" placeholder="Optional note for this operation"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flexi_barcode_stock_session" model="ir.actions.act_window">
+        <field name="name">Inventory Sessions</field>
+        <field name="res_model">flexi.barcode.stock.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_flexi_barcode_stock_session_search"/>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_flexi_barcode_receipts" model="ir.actions.act_window">
+        <field name="name">Receipts</field>
+        <field name="res_model">flexi.barcode.stock.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('operation', '=', 'receipt')]</field>
+        <field name="context">{'default_operation': 'receipt', 'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_flexi_barcode_transfers" model="ir.actions.act_window">
+        <field name="name">Internal Transfers</field>
+        <field name="res_model">flexi.barcode.stock.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('operation', '=', 'internal')]</field>
+        <field name="context">{'default_operation': 'internal', 'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_flexi_barcode_deliveries" model="ir.actions.act_window">
+        <field name="name">Deliveries</field>
+        <field name="res_model">flexi.barcode.stock.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('operation', '=', 'delivery')]</field>
+        <field name="context">{'default_operation': 'delivery', 'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_flexi_barcode_counts" model="ir.actions.act_window">
+        <field name="name">Physical Counts</field>
+        <field name="res_model">flexi.barcode.stock.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('operation', '=', 'count')]</field>
+        <field name="context">{'default_operation': 'count', 'search_default_open': 1}</field>
+    </record>
+</odoo>

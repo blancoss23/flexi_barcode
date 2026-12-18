@@ -1,0 +1,22 @@
+// One compact line above the order. It must not compete with the POS's own
+// primary actions, so it is neutral, bordered and uses the accent only as a
+// leading rule.
+.o_flexi_pos_scanstrip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 8px 0;
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    border-inline-start: 3px solid #2563eb;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+
+    .fa {
+        color: #2563eb;
+    }
+}

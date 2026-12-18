@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_flexi_barcode_device_company" model="ir.rule">
+        <field name="name">Flexi barcode device company</field>
+        <field name="model_id" ref="model_flexi_barcode_device"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_barcode_user'))]"/>
+    </record>
+    <record id="rule_flexi_barcode_scan_company" model="ir.rule">
+        <field name="name">Flexi barcode scan company</field>
+        <field name="model_id" ref="model_flexi_barcode_scan_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_barcode_user'))]"/>
+    </record>
+    <record id="rule_flexi_barcode_audit_company" model="ir.rule">
+        <field name="name">Flexi barcode audit company</field>
+        <field name="model_id" ref="model_flexi_barcode_audit_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_barcode_user'))]"/>
+    </record>
+</odoo>

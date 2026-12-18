@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_flexi_barcode_device_user,flexi.barcode.device user,model_flexi_barcode_device,flexi_barcode_core.group_barcode_user,1,0,0,0
+access_flexi_barcode_device_manager,flexi.barcode.device manager,model_flexi_barcode_device,flexi_barcode_core.group_barcode_manager,1,1,1,1
+access_flexi_barcode_scan_user,flexi.barcode.scan.event user,model_flexi_barcode_scan_event,flexi_barcode_core.group_barcode_user,1,0,0,0
+access_flexi_barcode_scan_manager,flexi.barcode.scan.event manager,model_flexi_barcode_scan_event,flexi_barcode_core.group_barcode_manager,1,1,1,1
+access_flexi_barcode_audit_user,flexi.barcode.audit.log user,model_flexi_barcode_audit_log,flexi_barcode_core.group_barcode_user,1,0,0,0
+access_flexi_barcode_audit_manager,flexi.barcode.audit.log manager,model_flexi_barcode_audit_log,flexi_barcode_core.group_barcode_manager,1,0,0,0

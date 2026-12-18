@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_flexi_barcode_license" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.flexi.barcode.license</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Flexi Barcode License" name="flexi_barcode_license" groups="flexi_barcode_core.group_barcode_manager">
+                    <block title="Subscription" name="flexi_barcode_license_block">
+                        <setting string="Vendor URL" help="CRM that owns Flexi Barcode subscriptions.">
+                            <field name="flexi_barcode_vendor_url" placeholder="https://crm.flexiware.tech"/>
+                        </setting>
+                        <setting string="License key" help="Paste the key from CRM → اشتراكات Barcode.">
+                            <field name="flexi_barcode_license_key" password="True"/>
+                        </setting>
+                        <setting string="Status">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="flexi_barcode_subscription_state" class="col-lg-3"/>
+                                    <field name="flexi_barcode_subscription_state"/>
+                                </div>
+                                <div class="row">
+                                    <label for="flexi_barcode_subscription_date_end" class="col-lg-3"/>
+                                    <field name="flexi_barcode_subscription_date_end"/>
+                                </div>
+                                <div class="row">
+                                    <label for="flexi_barcode_subscription_device_limit" class="col-lg-3"/>
+                                    <field name="flexi_barcode_subscription_device_limit"/>
+                                </div>
+                                <div class="row">
+                                    <label for="flexi_barcode_subscription_checked_at" class="col-lg-3"/>
+                                    <field name="flexi_barcode_subscription_checked_at"/>
+                                </div>
+                                <div class="row">
+                                    <label for="flexi_barcode_subscription_message" class="col-lg-3"/>
+                                    <field name="flexi_barcode_subscription_message"/>
+                                </div>
+                                <div class="mt16">
+                                    <button name="action_flexi_barcode_check_subscription"
+                                        type="object"
+                                        string="Check subscription now"
+                                        class="btn-primary"
+                                        icon="fa-refresh"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

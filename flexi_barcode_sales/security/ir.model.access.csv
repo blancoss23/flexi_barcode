@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_flexi_barcode_sale_scan_user,flexi.barcode.sale.scan user,model_flexi_barcode_sale_scan,flexi_barcode_core.group_barcode_user,1,1,1,0
+access_flexi_barcode_sale_scan_manager,flexi.barcode.sale.scan manager,model_flexi_barcode_sale_scan,flexi_barcode_core.group_barcode_manager,1,1,1,1

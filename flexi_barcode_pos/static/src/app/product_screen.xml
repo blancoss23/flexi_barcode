@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="flexi_barcode_pos.ProductScreen" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('rightpane')]/div" position="before">
+            <div class="o_flexi_pos_scanstrip" role="note">
+                <span class="fa fa-barcode" aria-hidden="true"/>
+                <span>Scan to add a product. Repeat scans follow this shop's Flexi Barcode setting.</span>
+            </div>
+        </xpath>
+    </t>
+</templates>

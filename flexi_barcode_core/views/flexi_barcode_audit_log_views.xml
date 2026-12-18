@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_flexi_barcode_audit_log_list" model="ir.ui.view">
+        <field name="name">flexi.barcode.audit.log.list</field>
+        <field name="model">flexi.barcode.audit.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="logged_at"/>
+                <field name="event_type"/>
+                <field name="name"/>
+                <field name="result"/>
+                <field name="user_id"/>
+                <field name="device_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_flexi_barcode_audit_log_form" model="ir.ui.view">
+        <field name="name">flexi.barcode.audit.log.form</field>
+        <field name="model">flexi.barcode.audit.log</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="event_type"/>
+                        <field name="result"/>
+                        <field name="detail"/>
+                        <field name="logged_at"/>
+                        <field name="user_id"/>
+                        <field name="device_id"/>
+                        <field name="res_model"/>
+                        <field name="res_id"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flexi_barcode_audit_log" model="ir.actions.act_window">
+        <field name="name">Audit Log</field>
+        <field name="res_model">flexi.barcode.audit.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

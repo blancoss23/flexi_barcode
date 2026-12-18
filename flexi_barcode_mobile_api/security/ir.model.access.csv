@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_flexi_barcode_api_token_manager,flexi.barcode.api.token manager,model_flexi_barcode_api_token,flexi_barcode_core.group_barcode_manager,1,0,0,0
+access_flexi_barcode_api_idempotency_manager,flexi.barcode.api.idempotency manager,model_flexi_barcode_api_idempotency,flexi_barcode_core.group_barcode_manager,1,0,0,0
+access_flexi_barcode_push_device_manager,flexi.barcode.push.device manager,model_flexi_barcode_push_device,flexi_barcode_core.group_barcode_manager,1,1,1,1
+access_flexi_barcode_push_message_manager,flexi.barcode.push.message manager,model_flexi_barcode_push_message,flexi_barcode_core.group_barcode_manager,1,0,0,0
+access_flexi_barcode_push_wizard_manager,flexi.barcode.push.wizard manager,model_flexi_barcode_push_wizard,flexi_barcode_core.group_barcode_manager,1,1,1,1

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_flexi_barcode_receipts"
+        name="Receipts"
+        parent="flexi_barcode_core.menu_flexi_barcode_root"
+        action="action_flexi_barcode_receipts"
+        sequence="16"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_transfers"
+        name="Internal Transfers"
+        parent="flexi_barcode_core.menu_flexi_barcode_root"
+        action="action_flexi_barcode_transfers"
+        sequence="17"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_counts"
+        name="Physical Counts"
+        parent="flexi_barcode_core.menu_flexi_barcode_root"
+        action="action_flexi_barcode_counts"
+        sequence="18"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_deliveries"
+        name="Deliveries"
+        parent="flexi_barcode_core.menu_flexi_barcode_root"
+        action="action_flexi_barcode_deliveries"
+        sequence="19"
+        groups="flexi_barcode_core.group_barcode_user"/>
+
+    <menuitem id="menu_flexi_barcode_stock_sessions"
+        name="All Sessions"
+        parent="flexi_barcode_core.menu_flexi_barcode_root"
+        action="action_flexi_barcode_stock_session"
+        sequence="40"
+        groups="flexi_barcode_core.group_barcode_user"/>
+</odoo>

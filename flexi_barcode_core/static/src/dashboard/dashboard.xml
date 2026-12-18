@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="flexi_barcode_core.Dashboard">
+        <div class="o_flexi_barcode o_flexi_board">
+            <t t-if="!this.state.board">
+                <div class="o_flexi_loading">
+                    <span class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/>
+                    <span>Loading the warehouse floor…</span>
+                </div>
+            </t>
+            <t t-else="">
+                <t t-set="board" t-value="this.state.board"/>
+
+                <!-- Page header: breadcrumb, title, context and the main tools -->
+                <header class="o_flexi_pagehead">
+                    <div class="o_flexi_pagehead_main">
+                        <nav class="o_flexi_crumbs" aria-label="Breadcrumb">
+                            <span>Inventory</span>
+                            <span class="o_flexi_crumbs_sep" aria-hidden="true">/</span>
+                            <span>Flexi Barcode</span>
+                        </nav>
+                        <h1>Warehouse floor</h1>
+                        <p class="o_flexi_context" t-if="board.warehouse">
+                            <span class="fa fa-building-o" aria-hidden="true"/>
+                            <t t-esc="board.warehouse.name"/>
+                        </p>
+                        <p class="o_flexi_context" t-else="">No warehouse is available in this company.</p>
+                    </div>
+                    <div class="o_flexi_pagehead_tools">
+                        <label class="o_flexi_select" t-if="board.warehouses.length &gt; 1">
+                            <span class="o_flexi_select_label">Warehouse</span>
+                            <select class="o_input" t-on-change="this.onWarehouseChange">
+                                <option t-foreach="board.warehouses" t-as="item" t-key="item.id"
+                                    t-att-value="item.id"
+                                    t-att-selected="board.warehouse and item.id === board.warehouse.id">
+                                    <t t-esc="item.name"/>
+                                </option>
+                            </select>
+                        </label>
+                        <div class="o_flexi_search" role="search">
+                            <span class="fa fa-search" aria-hidden="true"/>
+                            <input class="o_input" type="search" placeholder="Product, barcode, or reference"
+                                aria-label="Search products"
+                                t-model.proxy="this.state.query" t-on-keydown="this.onSearchKey"/>
+                        </div>
+                        <button class="btn btn-primary o_flexi_scanbtn" t-if="board.inventory"
+                            title="Opens a physical count in this warehouse"
+                            t-on-click="() => this.openOperation('count')">
+                            <span class="fa fa-barcode" aria-hidden="true"/> Scan barcode
+                        </button>
+                    </div>
+                </header>
+
+                <div class="o_flexi_alert o_flexi_alert_danger" role="alert" t-if="this.state.error">
+                    <span class="fa fa-exclamation-circle" aria-hidden="true"/>
+                    <t t-esc="this.state.error"/>
+                </div>
+
+                <!-- Operations toolbar -->
+                <nav class="o_flexi_toolbar" aria-label="Operations">
+                    <div class="o_flexi_toolbar_group" t-if="board.inventory">
+                        <button class="o_flexi_tool" t-on-click="() => this.openOperation('receipt')">
+                            <span class="fa fa-download" aria-hidden="true"/> Receive
+                        </button>
+                        <button class="o_flexi_tool" t-on-click="() => this.openOperation('internal')">
+                            <span class="fa fa-exchange" aria-hidden="true"/> Transfer
+                        </button>
+                        <button class="o_flexi_tool" t-on-click="() => this.openOperation('count')">
+                            <span class="fa fa-check-square-o" aria-hidden="true"/> Count stock
+                        </button>
+                        <button class="o_flexi_tool" t-on-click="() => this.openOperation('delivery')">
+                            <span class="fa fa-truck" aria-hidden="true"/> Deliver
+                        </button>
+                    </div>
+                    <div class="o_flexi_toolbar_group" t-if="board.sales or board.pos or board.labels">
+                        <button class="o_flexi_tool" t-if="board.sales" t-on-click="this.openSales">
+                            <span class="fa fa-file-text-o" aria-hidden="true"/> Quotations
+                        </button>
+                        <button class="o_flexi_tool" t-if="board.pos" t-on-click="this.openPos">
+                            <span class="fa fa-shopping-cart" aria-hidden="true"/> Point of Sale
+                        </button>
+                        <button class="o_flexi_tool" t-if="board.labels" t-on-click="this.openLabels">
+                            <span class="fa fa-tags" aria-hidden="true"/> Print labels
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- Indicators: each one opens the records it counts -->
+                <section class="o_flexi_kpis" aria-label="Indicators">
+                    <button class="o_flexi_kpi" t-att-disabled="!board.inventory" t-on-click="() => this.openSessions(false)">
+                        <span class="o_flexi_kpi_label">Open operations</span>
+                        <span class="o_flexi_kpi_value" t-esc="board.open_sessions"/>
+                        <span class="o_flexi_kpi_note">Receipts, transfers, counts and deliveries</span>
+                    </button>
+                    <button t-att-class="board.review_sessions ? 'o_flexi_kpi o_flexi_kpi_warning' : 'o_flexi_kpi'"
+                        t-att-disabled="!board.inventory" t-on-click="() => this.openSessions(true)">
+                        <span class="o_flexi_kpi_label">Waiting for approval</span>
+                        <span class="o_flexi_kpi_value" t-esc="board.review_sessions"/>
+                        <span class="o_flexi_kpi_note">Counted quantity differs from expected</span>
+                    </button>
+                    <div t-att-class="board.low_stock.length ? 'o_flexi_kpi o_flexi_kpi_danger' : 'o_flexi_kpi'">
+                        <span class="o_flexi_kpi_label">Below minimum</span>
+                        <span class="o_flexi_kpi_value" t-esc="board.low_stock.length"/>
+                        <span class="o_flexi_kpi_note" t-if="board.reorder_rules">From reordering rules</span>
+                        <span class="o_flexi_kpi_note" t-else="">No reordering rule configured</span>
+                    </div>
+                    <button class="o_flexi_kpi" t-on-click="this.openProducts">
+                        <span class="o_flexi_kpi_label">Products</span>
+                        <span class="o_flexi_kpi_value" t-esc="board.products"/>
+                        <span class="o_flexi_kpi_note">With a barcode or internal reference</span>
+                    </button>
+                </section>
+
+                <!-- Search results -->
+                <section class="o_flexi_panel" t-if="this.state.products.length">
+                    <header class="o_flexi_panel_head">
+                        <h2>Matching products</h2>
+                        <button class="btn btn-link btn-sm" t-on-click="this.openProducts">Open catalog</button>
+                    </header>
+                    <div class="o_flexi_tablewrap">
+                        <table class="o_flexi_table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Barcode / reference</th>
+                                    <th>Unit</th>
+                                    <th class="o_flexi_num">On hand</th>
+                                    <th class="o_flexi_num">Forecast</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="this.state.products" t-as="product" t-key="product.id"
+                                    class="o_flexi_clickable" t-on-click="this.openProducts">
+                                    <td class="o_flexi_strong"><t t-esc="product.display_name"/></td>
+                                    <td class="o_flexi_mono"><t t-esc="product.barcode or product.default_code or ''"/></td>
+                                    <td><t t-esc="product.uom_id and product.uom_id[1] or ''"/></td>
+                                    <td class="o_flexi_num"><t t-esc="this.formatQty(product.qty_available)"/></td>
+                                    <td class="o_flexi_num"><t t-esc="this.formatQty(product.virtual_available)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="o_flexi_grid">
+                    <!-- Pending operations -->
+                    <section class="o_flexi_panel o_flexi_panel_wide">
+                        <header class="o_flexi_panel_head">
+                            <h2>Pending operations</h2>
+                            <button class="btn btn-link btn-sm" t-if="board.inventory and board.pending.length" t-on-click="() => this.openSessions(false)">View all</button>
+                        </header>
+                        <p class="o_flexi_empty" t-if="!board.pending.length">No open receipt, transfer, count, or delivery in this warehouse.</p>
+                        <div class="o_flexi_tablewrap" t-else="">
+                            <table class="o_flexi_table">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th class="o_flexi_num">Lines</th>
+                                        <th class="o_flexi_num">Differences</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="board.pending" t-as="session" t-key="session.id"
+                                        class="o_flexi_clickable" t-on-click="() => this.openSession(session.id)">
+                                        <td class="o_flexi_strong o_flexi_mono"><t t-esc="session.name"/></td>
+                                        <td><t t-esc="this.operationLabel(session.operation)"/></td>
+                                        <td><span t-att-class="this.stateClass(session.state)" t-esc="this.stateLabel(session.state)"/></td>
+                                        <td class="o_flexi_num"><t t-esc="session.lines"/></td>
+                                        <td t-att-class="session.discrepancies ? 'o_flexi_num o_flexi_text_warning' : 'o_flexi_num'"><t t-esc="session.discrepancies or 0"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Below minimum -->
+                    <section class="o_flexi_panel">
+                        <header class="o_flexi_panel_head">
+                            <h2>Below minimum</h2>
+                        </header>
+                        <p class="o_flexi_empty" t-if="!board.reorder_rules">No reordering rule with a minimum quantity is configured for this warehouse.</p>
+                        <p class="o_flexi_empty" t-elif="!board.low_stock.length">Every configured minimum is still covered.</p>
+                        <div class="o_flexi_tablewrap" t-else="">
+                            <table class="o_flexi_table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="o_flexi_num">On hand</th>
+                                        <th class="o_flexi_num">Minimum</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="board.low_stock" t-as="row" t-key="row.id">
+                                        <td class="o_flexi_strong"><t t-esc="row.product"/></td>
+                                        <td class="o_flexi_num o_flexi_text_danger"><t t-esc="this.formatQty(row.on_hand)"/> <small t-esc="row.uom"/></td>
+                                        <td class="o_flexi_num"><t t-esc="this.formatQty(row.minimum)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Recent scans -->
+                    <section class="o_flexi_panel o_flexi_panel_full">
+                        <header class="o_flexi_panel_head">
+                            <h2>Recent scans</h2>
+                        </header>
+                        <p class="o_flexi_empty" t-if="!board.recent.length">No barcode has been recorded yet.</p>
+                        <div class="o_flexi_tablewrap" t-else="">
+                            <table class="o_flexi_table">
+                                <thead>
+                                    <tr>
+                                        <th>Barcode</th>
+                                        <th>Product</th>
+                                        <th>Result</th>
+                                        <th class="o_flexi_num">Scanned at</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="board.recent" t-as="event" t-key="event.id">
+                                        <td class="o_flexi_mono"><t t-esc="event.barcode"/></td>
+                                        <td><t t-esc="event.product or '—'"/></td>
+                                        <td><span t-att-class="this.resultClass(event.result)" t-esc="this.resultLabel(event.result)"/></td>
+                                        <td class="o_flexi_num o_flexi_muted"><t t-esc="this.formatWhen(event.when)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_flexi_barcode_app" model="ir.ui.view">
+        <field name="name">res.users.form.flexi.barcode.app</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']" position="after">
+                <page string="Flexi Barcode app" name="flexi_barcode_app" groups="flexi_barcode_core.group_barcode_manager">
+                    <p class="text-muted">
+                        What this user can do in the Flexi Barcode mobile app. A switched-off feature is hidden
+                        in the app and refused by the server. Odoo access rights still apply on top of these switches.
+                    </p>
+                    <group>
+                        <group string="Inventory" name="flexi_app_inventory">
+                            <field name="flexi_app_stock" widget="boolean_toggle"/>
+                            <field name="flexi_app_receive" widget="boolean_toggle"/>
+                            <field name="flexi_app_deliver" widget="boolean_toggle"/>
+                            <field name="flexi_app_transfer" widget="boolean_toggle"/>
+                            <field name="flexi_app_count" widget="boolean_toggle"/>
+                            <field name="flexi_app_labels" widget="boolean_toggle"/>
+                            <field name="flexi_app_price_check" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Sales" name="flexi_app_sales_group">
+                            <field name="flexi_app_sales" widget="boolean_toggle"/>
+                            <field name="flexi_app_sale_discount" widget="boolean_toggle"/>
+                            <field name="flexi_app_pos" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Phone notifications" name="flexi_app_push">
+                        <field name="flexi_push_deliveries" widget="boolean_toggle"/>
+                        <field name="flexi_push_orders" widget="boolean_toggle"/>
+                        <field name="flexi_push_low_stock" widget="boolean_toggle"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
