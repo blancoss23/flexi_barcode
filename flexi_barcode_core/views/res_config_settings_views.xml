@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_flexi_barcode" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.flexi.barcode</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Flexi Barcode" name="flexi_barcode" groups="flexi_barcode_core.group_barcode_manager">
+                    <block title="Scanning" name="flexi_barcode_scanning">
+                        <setting string="Scan behavior" help="How a later operation should treat an accepted scan. Stock movements are not posted by this setting.">
+                            <field name="flexi_barcode_scan_behavior"/>
+                        </setting>
+                        <setting string="Duplicate window" help="Seconds during which the same code on the same device is a duplicate scan.">
+                            <field name="flexi_barcode_duplicate_window"/>
+                        </setting>
+                        <setting string="Default warehouse" help="Used when a scan does not name a warehouse.">
+                            <field name="flexi_barcode_default_warehouse_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

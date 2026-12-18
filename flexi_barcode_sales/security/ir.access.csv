@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_flexi_barcode_sale_scan_user,flexi.barcode.sale.scan user,flexi.barcode.sale.scan,flexi_barcode_core.group_barcode_user,cru,
+access_flexi_barcode_sale_scan_manager,flexi.barcode.sale.scan manager,flexi.barcode.sale.scan,flexi_barcode_core.group_barcode_manager,crud,
+access_flexi_barcode_sale_scan_company,flexi.barcode.sale.scan company,flexi.barcode.sale.scan,,crud,"[('company_id', 'in', company_ids)]"

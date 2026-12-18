@@ -1,0 +1,22 @@
+// Dark tokens. Loaded only with web.assets_web_dark, so Odoo's light client
+// never paints the floor dark. Values are chosen, not inverted.
+.o_flexi_barcode {
+    --flexi-bg: #0f172a;
+    --flexi-surface: #111c31;
+    --flexi-surface-alt: #15223b;
+    --flexi-head: #17243d;
+    --flexi-ink: #e2e8f0;
+    --flexi-muted: #94a3b8;
+    --flexi-faint: #64748b;
+    --flexi-line: #22314d;
+    --flexi-line-strong: #2f4163;
+    --flexi-accent: #60a5fa;
+    --flexi-accent-ink: #93c5fd;
+    --flexi-accent-soft: rgba(96, 165, 250, 0.12);
+    --flexi-success: #4ade80;
+    --flexi-warning: #fbbf24;
+    --flexi-danger: #f87171;
+    --flexi-info: #38bdf8;
+    --flexi-row-hover: #17243d;
+    --flexi-shadow: none;
+}

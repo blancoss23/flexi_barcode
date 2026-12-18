@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_flexi_barcode_device_user,flexi.barcode.device user,flexi.barcode.device,flexi_barcode_core.group_barcode_user,r,
+access_flexi_barcode_device_manager,flexi.barcode.device manager,flexi.barcode.device,flexi_barcode_core.group_barcode_manager,crud,
+access_flexi_barcode_device_company,flexi.barcode.device company,flexi.barcode.device,,crud,"[('company_id', 'in', company_ids)]"
+access_flexi_barcode_scan_user,flexi.barcode.scan.event user,flexi.barcode.scan.event,flexi_barcode_core.group_barcode_user,r,
+access_flexi_barcode_scan_manager,flexi.barcode.scan.event manager,flexi.barcode.scan.event,flexi_barcode_core.group_barcode_manager,crud,
+access_flexi_barcode_scan_company,flexi.barcode.scan.event company,flexi.barcode.scan.event,,crud,"[('company_id', 'in', company_ids)]"
+access_flexi_barcode_audit_user,flexi.barcode.audit.log user,flexi.barcode.audit.log,flexi_barcode_core.group_barcode_user,r,
+access_flexi_barcode_audit_manager,flexi.barcode.audit.log manager,flexi.barcode.audit.log,flexi_barcode_core.group_barcode_manager,r,
+access_flexi_barcode_audit_company,flexi.barcode.audit.log company,flexi.barcode.audit.log,,crud,"[('company_id', 'in', company_ids)]"

@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_flexi_barcode_api_token_manager,flexi.barcode.api.token manager,flexi.barcode.api.token,flexi_barcode_core.group_barcode_manager,r,
+access_flexi_barcode_api_token_company,flexi.barcode.api.token company,flexi.barcode.api.token,,crud,"[('company_id', 'in', company_ids)]"
+access_flexi_barcode_api_idempotency_manager,flexi.barcode.api.idempotency manager,flexi.barcode.api.idempotency,flexi_barcode_core.group_barcode_manager,r,
+access_flexi_barcode_api_idempotency_company,flexi.barcode.api.idempotency company,flexi.barcode.api.idempotency,,crud,"[('company_id', 'in', company_ids)]"
+access_flexi_barcode_push_device_manager,flexi.barcode.push.device manager,flexi.barcode.push.device,flexi_barcode_core.group_barcode_manager,crud,
+access_flexi_barcode_push_message_manager,flexi.barcode.push.message manager,flexi.barcode.push.message,flexi_barcode_core.group_barcode_manager,r,
+access_flexi_barcode_push_wizard_manager,flexi.barcode.push.wizard manager,flexi.barcode.push.wizard,flexi_barcode_core.group_barcode_manager,crud,

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_flexi_barcode_label_template_list" model="ir.ui.view">
+        <field name="name">flexi.barcode.label.template.list</field>
+        <field name="model">flexi.barcode.label.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="width_mm"/>
+                <field name="height_mm"/>
+                <field name="margin_mm"/>
+                <field name="copies"/>
+                <field name="batch_qty"/>
+                <field name="show_price"/>
+                <field name="price_source" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_flexi_barcode_label_template_form" model="ir.ui.view">
+        <field name="name">flexi.barcode.label.template.form</field>
+        <field name="model">flexi.barcode.label.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="width_mm"/>
+                            <field name="height_mm"/>
+                            <field name="margin_mm"/>
+                            <field name="dpi"/>
+                        </group>
+                        <group>
+                            <field name="copies"/>
+                            <field name="batch_qty"/>
+                            <field name="show_price"/>
+                            <field name="price_source" widget="radio" invisible="not show_price"/>
+                            <field name="pricelist_id" invisible="not show_price or price_source != 'pricelist'" required="show_price and price_source == 'pricelist'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flexi_barcode_label_template" model="ir.actions.act_window">
+        <field name="name">Label Templates</field>
+        <field name="res_model">flexi.barcode.label.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

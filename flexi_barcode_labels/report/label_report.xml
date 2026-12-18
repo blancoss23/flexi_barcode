@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="label_document">
+        <t t-foreach="labels" t-as="label">
+            <article class="flexi-barcode-label">
+                <div class="name" t-out="label['name']"/>
+                <div class="default_code" t-out="label['default_code']"/>
+                <div class="barcode" t-out="label['barcode']"/>
+                <div t-if="label['show_price']" class="price" t-out="label['price']"/>
+            </article>
+        </t>
+    </template>
+
+    <record id="action_report_label" model="ir.actions.report">
+        <field name="name">Product Labels</field>
+        <field name="model">flexi.barcode.label.print</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">flexi_barcode_labels.label_document</field>
+        <field name="print_report_name">'Product Labels'</field>
+        <field name="binding_model_id" ref="model_flexi_barcode_label_print"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

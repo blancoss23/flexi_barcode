@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_flexi_barcode_stock_session_user,flexi.barcode.stock.session user,flexi.barcode.stock.session,flexi_barcode_core.group_barcode_user,cru,
+access_flexi_barcode_stock_session_manager,flexi.barcode.stock.session manager,flexi.barcode.stock.session,flexi_barcode_core.group_barcode_manager,crud,
+access_flexi_barcode_stock_session_company,flexi.barcode.stock.session company,flexi.barcode.stock.session,,crud,"[('company_id', 'in', company_ids)]"
+access_flexi_barcode_stock_line_user,flexi.barcode.stock.line user,flexi.barcode.stock.line,flexi_barcode_core.group_barcode_user,cru,
+access_flexi_barcode_stock_line_manager,flexi.barcode.stock.line manager,flexi.barcode.stock.line,flexi_barcode_core.group_barcode_manager,crud,
+access_flexi_barcode_stock_line_company,flexi.barcode.stock.line company,flexi.barcode.stock.line,,crud,"[('company_id', 'in', company_ids)]"

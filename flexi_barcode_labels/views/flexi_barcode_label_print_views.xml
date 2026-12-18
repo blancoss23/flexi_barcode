@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_flexi_barcode_label_print_form" model="ir.ui.view">
+        <field name="name">flexi.barcode.label.print.form</field>
+        <field name="model">flexi.barcode.label.print</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="company_id" invisible="1"/>
+                        <field name="template_id"/>
+                        <field name="product_ids" widget="many2many_tags"/>
+                    </group>
+                    <group string="Template">
+                        <field name="width_mm"/>
+                        <field name="height_mm"/>
+                        <field name="copies"/>
+                        <field name="show_price"/>
+                    </group>
+                </group>
+                <div class="o_flexi_barcode">
+                    <div class="o_flexi_label_sheet">
+                        <div>
+                            <strong>Screen preview</strong>
+                            <p>The PDF and ZPL use this template size, the product name, the reference, the barcode, and the pricelist price when the template prints a price. This box is not a confirmation that a printer finished the job.</p>
+                        </div>
+                    </div>
+                </div>
+                <group invisible="not zpl_preview" string="ZPL text">
+                    <field name="zpl_preview" nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_print_pdf" type="object" string="Print PDF" class="btn-primary"/>
+                    <button name="action_prepare_zpl" type="object" string="Prepare ZPL" class="btn-secondary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flexi_barcode_label_print" model="ir.actions.act_window">
+        <field name="name">Print Labels</field>
+        <field name="res_model">flexi.barcode.label.print</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
