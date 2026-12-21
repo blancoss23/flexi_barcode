@@ -2,7 +2,7 @@
 
 {
     'name': 'Flexi Barcode Mobile API',
-    'version': '20.0.1.0.26',
+    'version': '20.0.1.0.27',
     'category': 'Inventory/Inventory',
     'summary': 'Authenticated HTTP API for the Flexi Barcode mobile client',
     'description': """

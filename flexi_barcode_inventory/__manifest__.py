@@ -2,7 +2,7 @@
 
 {
     'name': 'Flexi Barcode Inventory',
-    'version': '20.0.1.0.26',
+    'version': '20.0.1.0.27',
     'category': 'Inventory/Inventory',
     'summary': 'Barcode receipts, transfers, deliveries, and physical counts',
     'description': """

@@ -2,7 +2,7 @@
 
 {
     'name': 'Flexi Barcode Sales',
-    'version': '20.0.1.0.26',
+    'version': '20.0.1.0.27',
     'category': 'Sales/Sales',
     'summary': 'Barcode sale order lines with pricelist prices',
     'description': """
