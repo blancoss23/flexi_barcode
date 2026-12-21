@@ -77,14 +77,16 @@
         <field name="arch" type="xml">
             <xpath expr="//block[@name='flexi_barcode_scanning']" position="after">
                 <block title="Phone notifications" name="flexi_barcode_push" groups="base.group_system">
-                    <setting string="Firebase key" help="Lets Odoo send notifications to the Flexi Odoo app. Firebase console &gt; Project settings &gt; Service accounts &gt; Generate new private key, then paste the whole file.">
-                        <field name="flexi_barcode_fcm_service_account" password="True" placeholder="Paste the Firebase JSON key" class="w-100"/>
-                        <div class="mt8" invisible="not flexi_barcode_fcm_project">
-                            <span class="text-muted">Project: </span><field name="flexi_barcode_fcm_project" class="fw-bold"/>
-                        </div>
+                    <setting string="Phone notifications" help="Notifications are sent through Flexiware with your Flexi Barcode licence key. Nothing to set up here.">
                         <div class="mt8">
                             <button name="action_flexi_barcode_push_test" type="object" string="Send me a test" class="btn-link" icon="fa-mobile"/>
                             <button name="%(action_flexi_barcode_push_wizard)d" type="action" string="Send a message to the team" class="btn-link" icon="fa-bullhorn"/>
+                        </div>
+                    </setting>
+                    <setting string="Own Firebase key (optional)" help="Only for Flexiware servers. Leave empty: Odoo then sends through Flexiware and no Firebase key is stored in this database.">
+                        <field name="flexi_barcode_fcm_service_account" password="True" placeholder="Paste the Firebase JSON key" class="w-100"/>
+                        <div class="mt8" invisible="not flexi_barcode_fcm_project">
+                            <span class="text-muted">Project: </span><field name="flexi_barcode_fcm_project" class="fw-bold"/>
                         </div>
                     </setting>
                 </block>

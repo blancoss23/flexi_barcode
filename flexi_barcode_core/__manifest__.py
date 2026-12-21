@@ -2,7 +2,7 @@
 
 {
     'name': 'Flexi Barcode Core',
-    'version': '17.0.1.0.26',
+    'version': '17.0.1.0.27',
     'category': 'Inventory/Inventory',
     'summary': 'Barcode lookup, devices, and audit for Flexi Barcode',
     'description': """

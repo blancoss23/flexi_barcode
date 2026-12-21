@@ -1052,6 +1052,60 @@ class TestFlexiBarcodeMobileApi(HttpCase):
         self.assertFalse(Message.flexi_barcode_recipients(self.scanner, 'low_stock'))
         self.assertEqual(Message.flexi_barcode_recipients(self.scanner, 'admin'), self.scanner)
 
+    def test_phone_notifications_go_through_flexiware_without_a_firebase_key(self):
+        Message = self.env['flexi.barcode.push.message']
+        Device = self.env['flexi.barcode.push.device']
+        set_param(self.env, 'flexi_barcode.fcm_service_account', '')
+        self.env['res.company'].sudo().search([]).write({'flexi_barcode_license_key': False})
+        self.assertFalse(Device.flexi_barcode_push_configured())
+        self.env.company.sudo().write({
+            'flexi_barcode_license_key': 'secret-license-key',
+            'flexi_barcode_vendor_url': 'https://crm.example.com',
+        })
+        self.assertTrue(Device.flexi_barcode_push_configured())
+        keep = Device.sudo().create({'user_id': self.scanner.id, 'token': 'phone-token-keep', 'platform': 'ios'})
+        gone = Device.sudo().create({'user_id': self.scanner.id, 'token': 'phone-token-gone', 'platform': 'android'})
+        posted = []
+
+        def relay(model, url, body, headers):
+            payload = json_lib.loads(body)
+            posted.append((url, payload))
+            return 200, {'ok': True, 'results': [
+                {'ok': item['token'] == 'phone-token-keep', 'unregistered': item['token'] == 'phone-token-gone', 'error': None}
+                for item in payload['messages']
+            ]}
+
+        self.env['flexi.barcode.push.wizard'].create({
+            'title': 'Count tomorrow', 'body': 'Bring scanners', 'user_ids': [Command.set(self.scanner.ids)],
+        }).action_send()
+        message = Message.search([('title', '=', 'Count tomorrow')])
+        with patch.object(type(Message), '_flexi_barcode_post', relay):
+            Message._cron_flexi_barcode_push()
+
+        url, payload = posted[0]
+        self.assertEqual(url, 'https://crm.example.com/api/v1/barcode/push/send')
+        self.assertEqual(payload['license_key'], 'secret-license-key')
+        self.assertEqual(payload['database'], self.env.cr.dbname)
+        self.assertEqual(sorted(item['token'] for item in payload['messages']), ['phone-token-gone', 'phone-token-keep'])
+        self.assertEqual(payload['messages'][0]['title'], 'Count tomorrow')
+        self.assertEqual(message.state, 'sent')
+        self.assertEqual(message.sent_count, 1)
+        self.assertTrue(keep.active)
+        self.assertFalse(gone.active)
+
+        # A subscription the CRM refuses leaves the reason on the message.
+        def refused(model, url, body, headers):
+            return 403, {'ok': False, 'state': 'expired'}
+
+        self.env['flexi.barcode.push.wizard'].create({
+            'title': 'Expired', 'body': 'x', 'user_ids': [Command.set(self.scanner.ids)],
+        }).action_send()
+        expired = Message.search([('title', '=', 'Expired')])
+        with patch.object(type(Message), '_flexi_barcode_post', refused):
+            Message._cron_flexi_barcode_push()
+        self.assertEqual(expired.state, 'failed')
+        self.assertIn('expired', expired.error)
+
     def test_quotation_discount_and_shipping(self):
         partner = self.env['res.partner'].create({'name': 'Flexi Discount Buyer'})
         self.product.taxes_id = False

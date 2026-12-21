@@ -24,7 +24,7 @@ class ResConfigSettings(models.TransientModel):
     flexi_barcode_fcm_service_account = fields.Char(
         string='Firebase service account key',
         config_parameter=FCM_PARAM,
-        help='Firebase console > Project settings > Service accounts > Generate new private key. '
+        help='Only for Flexiware servers: Firebase console > Project settings > Service accounts > Generate new private key. '
              'Paste the whole JSON file here.',
     )
     flexi_barcode_fcm_project = fields.Char(
