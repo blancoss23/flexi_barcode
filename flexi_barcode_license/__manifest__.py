@@ -2,7 +2,7 @@
 
 {
     'name': 'Flexi Barcode License',
-    'version': '18.0.1.0.26',
+    'version': '18.0.1.0.27',
     'category': 'Inventory/Inventory',
     'summary': 'Customer-side Flexi Barcode subscription enforcement against CRM',
     'description': """

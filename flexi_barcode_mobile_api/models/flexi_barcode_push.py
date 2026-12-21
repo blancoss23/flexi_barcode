@@ -2,8 +2,13 @@
 """Phone notifications through Firebase Cloud Messaging (HTTP v1).
 
 Odoo never waits for Google inside a user request: messages are queued and a
-cron sends them, triggered right after the commit. The Firebase service
-account JSON is kept in a system parameter that only administrators read.
+cron sends them, triggered right after the commit.
+
+By default Odoo hands the messages to the Flexiware CRM with the company's
+Flexi Barcode licence key, and the CRM sends them with the Firebase key of
+the flexi Odoo app, which never leaves Flexiware. A Firebase service account
+pasted in the settings (system parameter, administrators only) makes Odoo
+send directly instead; that is meant for Flexiware's own servers.
 """
 
 import base64
@@ -25,6 +30,8 @@ FCM_PARAM = 'flexi_barcode.fcm_service_account'
 SINCE_PARAM = 'flexi_barcode.push_since'
 LOW_STOCK_PARAM = 'flexi_barcode.push_low_stock_checked'
 FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging'
+RELAY_PATH = '/api/v1/barcode/push/send'
+RELAY_BATCH = 100
 TIMEOUT = 10
 
 _TOKENS = {}
@@ -82,7 +89,12 @@ class FlexiBarcodePushDevice(models.Model):
 
     @api.model
     def flexi_barcode_push_configured(self):
-        return bool(get_param(self.env, FCM_PARAM))
+        return bool(get_param(self.env, FCM_PARAM)) or bool(self._flexi_barcode_relay_company())
+
+    @api.model
+    def _flexi_barcode_relay_company(self):
+        """The company whose licence key lets the Flexiware CRM send for this database."""
+        return self.env['res.company'].sudo().search([('flexi_barcode_license_key', '!=', False)], order='id', limit=1)
 
     @api.model
     def flexi_barcode_register(self, user, token, platform=None, app_version=None):
@@ -359,13 +371,95 @@ class FlexiBarcodePushMessage(models.Model):
             _TOKENS[key] = (answer['access_token'], time.time() + int(answer.get('expires_in') or 3600))
         return answer['access_token']
 
+    def _flexi_barcode_payloads(self):
+        """[(message, device, data)] for every phone of every message."""
+        Device = self.env['flexi.barcode.push.device'].sudo()
+        rows = []
+        for message in self:
+            try:
+                data = json.loads(message.data or '{}')
+            except ValueError:
+                data = {}
+            data = {str(key): str(value) for key, value in data.items()}
+            data.setdefault('topic', message.topic)
+            for device in Device.search([('user_id', 'in', message.user_ids.ids)]):
+                rows.append((message, device, data))
+        return rows
+
+    def _flexi_barcode_finish(self, outcomes):
+        """outcomes: {message: (sent, [errors])}."""
+        for message in self:
+            sent, errors = outcomes.get(message, (0, []))
+            message.write({
+                'state': 'sent' if sent or not errors else 'failed',
+                'sent_count': sent,
+                'error': '\n'.join(errors)[:2000] or False,
+            })
+
     def _flexi_barcode_send(self):
         if not self:
             return
         try:
             account = self._flexi_barcode_account()
-            if not account:
+        except Exception as error:  # noqa: BLE001 - shown on the message, retried next run
+            self.write({'error': str(error)[:2000]})
+            return
+        if account:
+            self._flexi_barcode_send_direct(account)
+        else:
+            self._flexi_barcode_send_relay()
+
+    def _flexi_barcode_send_relay(self):
+        company = self.env['flexi.barcode.push.device']._flexi_barcode_relay_company()
+        key = (company.flexi_barcode_license_key or '').strip() if company else ''
+        if not key:
+            return
+        vendor = (company.flexi_barcode_vendor_url or 'https://crm.flexiware.tech').strip().rstrip('/')
+        if not vendor.startswith('https://'):
+            self.write({'error': 'The Flexi Barcode vendor URL must start with https://.'})
+            return
+        rows = self._flexi_barcode_payloads()
+        outcomes = {message: (0, []) for message in self}
+        for start in range(0, len(rows), RELAY_BATCH):
+            batch = rows[start:start + RELAY_BATCH]
+            body = json.dumps({
+                'license_key': key,
+                'database': self.env.cr.dbname,
+                'messages': [
+                    {'token': device.token, 'title': message.title, 'body': message.body or '', 'data': data}
+                    for message, device, data in batch
+                ],
+            }).encode()
+            try:
+                status, answer = self._flexi_barcode_post(
+                    vendor + RELAY_PATH, body,
+                    {'Content-Type': 'application/json; charset=utf-8', 'Accept': 'application/json'},
+                )
+            except Exception as error:  # noqa: BLE001 - network: retried next run
+                _logger.warning('Flexi Barcode: notification service unreachable: %s', error)
+                self.write({'error': 'The Flexiware notification service could not be reached: %s' % error})
                 return
+            results = answer.get('results') if isinstance(answer, dict) else None
+            if status != 200 or not isinstance(results, list):
+                state = answer.get('state') if isinstance(answer, dict) else answer
+                text = 'Flexiware refused the notification (%s: %s).' % (status, state)
+                for message, _device, _data in batch:
+                    sent, errors = outcomes[message]
+                    outcomes[message] = (sent, errors + [text])
+                continue
+            for (message, device, _data), result in zip(batch, results):
+                sent, errors = outcomes[message]
+                if isinstance(result, dict) and result.get('ok'):
+                    outcomes[message] = (sent + 1, errors)
+                elif isinstance(result, dict) and result.get('unregistered'):
+                    device.write({'active': False, 'last_error': str(result.get('error') or 'UNREGISTERED')[:250]})
+                else:
+                    text = str(result.get('error') if isinstance(result, dict) else result)
+                    outcomes[message] = (sent, errors + [text[:300]])
+        self._flexi_barcode_finish({message: (sent, list(dict.fromkeys(errors))) for message, (sent, errors) in outcomes.items()})
+
+    def _flexi_barcode_send_direct(self, account):
+        try:
             access = self._flexi_barcode_access_token(account)
         except Exception as error:  # noqa: BLE001 - shown on the message, retried next run
             _logger.warning('Flexi Barcode: Firebase sign-in failed: %s', error)
@@ -373,44 +467,31 @@ class FlexiBarcodePushMessage(models.Model):
             return
         url = 'https://fcm.googleapis.com/v1/projects/%s/messages:send' % account['project_id']
         headers = {'Authorization': 'Bearer %s' % access, 'Content-Type': 'application/json; charset=utf-8'}
-        Device = self.env['flexi.barcode.push.device'].sudo()
-        for message in self:
-            data = {}
-            try:
-                data = json.loads(message.data or '{}')
-            except ValueError:
-                data = {}
-            data = {str(key): str(value) for key, value in data.items()}
-            data.setdefault('topic', message.topic)
-            sent = 0
-            errors = []
-            for device in Device.search([('user_id', 'in', message.user_ids.ids)]):
-                body = {
-                    'message': {
-                        'token': device.token,
-                        'notification': {'title': message.title, 'body': message.body or ''},
-                        'data': data,
-                        'android': {
-                            'priority': 'high',
-                            'notification': {'sound': 'default'},
-                        },
-                        'apns': {'payload': {'aps': {'sound': 'default'}}},
+        outcomes = {message: (0, []) for message in self}
+        for message, device, data in self._flexi_barcode_payloads():
+            body = {
+                'message': {
+                    'token': device.token,
+                    'notification': {'title': message.title, 'body': message.body or ''},
+                    'data': data,
+                    'android': {
+                        'priority': 'high',
+                        'notification': {'sound': 'default'},
                     },
-                }
-                status, answer = self._flexi_barcode_post(url, json.dumps(body).encode(), headers)
-                if status == 200:
-                    sent += 1
-                    continue
-                text = json.dumps(answer) if isinstance(answer, dict) else str(answer)
-                if status in (404, 410) or 'UNREGISTERED' in text or ('INVALID_ARGUMENT' in text and 'token' in text.lower()):
-                    device.write({'active': False, 'last_error': text[:250]})
-                else:
-                    errors.append(text[:300])
-            message.write({
-                'state': 'sent' if sent or not errors else 'failed',
-                'sent_count': sent,
-                'error': '\n'.join(errors)[:2000] or False,
-            })
+                    'apns': {'payload': {'aps': {'sound': 'default'}}},
+                },
+            }
+            status, answer = self._flexi_barcode_post(url, json.dumps(body).encode(), headers)
+            sent, errors = outcomes[message]
+            if status == 200:
+                outcomes[message] = (sent + 1, errors)
+                continue
+            text = json.dumps(answer) if isinstance(answer, dict) else str(answer)
+            if status in (404, 410) or 'UNREGISTERED' in text or ('INVALID_ARGUMENT' in text and 'token' in text.lower()):
+                device.write({'active': False, 'last_error': text[:250]})
+            else:
+                outcomes[message] = (sent, errors + [text[:300]])
+        self._flexi_barcode_finish(outcomes)
 
 
 class FlexiBarcodePushWizard(models.TransientModel):
@@ -429,7 +510,7 @@ class FlexiBarcodePushWizard(models.TransientModel):
         self.ensure_one()
         Message = self.env['flexi.barcode.push.message']
         if not self.env['flexi.barcode.push.device'].flexi_barcode_push_configured():
-            raise UserError(self.env._('Add the Firebase key in Settings > Flexi Barcode > Phone notifications first.'))
+            raise UserError(self.env._('Enter the Flexi Barcode licence key in Settings > Flexi Barcode first.'))
         users = self.user_ids or self.env['flexi.barcode.push.device'].sudo().search([]).user_id
         title, body = self.title, self.body
         sent = Message.flexi_barcode_queue(users, 'admin', lambda model: (title, body), {'type': 'admin'})

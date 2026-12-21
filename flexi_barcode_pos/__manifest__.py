@@ -2,7 +2,7 @@
 
 {
     'name': 'Flexi Barcode POS',
-    'version': '18.0.1.0.26',
+    'version': '18.0.1.0.27',
     'category': 'Sales/Point of Sale',
     'summary': 'Configurable repeated barcode scans in Point of Sale',
     'description': """
